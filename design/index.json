@@ -1,0 +1,51 @@
+[
+  {
+    "id": "home",
+    "title": "Beranda",
+    "order": 1,
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "players",
+    "title": "Pemain",
+    "order": 2,
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "setup",
+    "title": "Pilih Pemain",
+    "order": 3,
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "game",
+    "title": "Papan Skor",
+    "order": 4,
+    "width": 844,
+    "height": 390
+  },
+  {
+    "id": "result",
+    "title": "Hasil Permainan",
+    "order": 5,
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "history",
+    "title": "Riwayat & Rata-rata",
+    "order": 6,
+    "width": 390,
+    "height": 844
+  },
+  {
+    "id": "settings",
+    "title": "Pengaturan Bahasa",
+    "order": 7,
+    "width": 390,
+    "height": 844
+  }
+]

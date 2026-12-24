@@ -1,0 +1,164 @@
+{
+  "app": {
+    "name": "Skor Bowling",
+    "slug": "skor-bowling",
+    "platforms": [
+      "android"
+    ],
+    "prompt": "Aplikasi Android offline untuk menghitung skor bowling 1–6 pemain, scoreboard arena, riwayat dan rata-rata."
+  },
+  "current": {
+    "stage": "build",
+    "status": "waiting_approval",
+    "message": "Migrasi SQLite, papan skor arena USBC (X / - 1-9), keypad Strike/Spare, 13/13 test lulus, dan APK release 48.1 MB siap ditinjau",
+    "log": ".builder/logs/build-android.log"
+  },
+  "stages": [
+    {
+      "id": "intake",
+      "title": "Prompt & Brief",
+      "status": "done",
+      "progress": 100,
+      "endedAt": "2026-12-20T13:15:04.886Z"
+    },
+    {
+      "id": "design",
+      "title": "PRD & Desain UI",
+      "status": "waiting_approval",
+      "progress": 100,
+      "startedAt": "2026-12-20T13:15:04.947Z"
+    },
+    {
+      "id": "build",
+      "title": "Bangun Produk",
+      "status": "waiting_approval",
+      "progress": 100,
+      "startedAt": "2026-12-20T14:26:46.718Z"
+    },
+    {
+      "id": "promo",
+      "title": "Bahan Promosi",
+      "status": "pending",
+      "progress": 0
+    },
+    {
+      "id": "test",
+      "title": "E2E Testing",
+      "status": "pending",
+      "progress": 0
+    },
+    {
+      "id": "fix",
+      "title": "Fix Issue",
+      "status": "pending",
+      "progress": 0
+    }
+  ],
+  "outputs": [
+    {
+      "type": "prd",
+      "title": "PRD",
+      "url": "docs/PRD.md",
+      "at": "2026-12-20T13:15:04.994Z"
+    },
+    {
+      "type": "design",
+      "title": "Desain",
+      "url": "design/index.json",
+      "at": "2026-12-20T13:15:05.043Z"
+    },
+    {
+      "type": "design",
+      "title": "Enam layar UI",
+      "url": "design/index.json",
+      "at": "2026-12-20T13:28:25.901Z"
+    },
+    {
+      "type": "prd",
+      "title": "PRD",
+      "url": "docs/PRD.md",
+      "at": "2026-12-20T13:36:32.126Z"
+    },
+    {
+      "type": "design",
+      "title": "Mockup",
+      "url": "design/png",
+      "at": "2026-12-20T13:52:19.792Z"
+    },
+    {
+      "type": "design",
+      "title": "Mockup PNG terbaru",
+      "url": "design/png",
+      "at": "2026-12-20T14:01:57.474Z"
+    },
+    {
+      "type": "design",
+      "title": "Mockup Beranda terbaru",
+      "url": "design/png/home.png",
+      "at": "2026-12-20T14:15:32.236Z"
+    },
+    {
+      "type": "app",
+      "title": "APK Android release",
+      "url": "app/build/app/outputs/flutter-apk/app-release.apk",
+      "at": "2026-12-20T21:35:22.567Z"
+    },
+    {
+      "type": "app",
+      "title": "Screenshot Beranda emulator",
+      "url": ".builder/artifacts/build/android/home.png",
+      "at": "2026-12-20T21:35:22.679Z"
+    },
+    {
+      "type": "app",
+      "title": "Screenshot Papan Skor landscape",
+      "url": ".builder/artifacts/build/android/game.png",
+      "at": "2026-12-20T21:35:22.725Z"
+    },
+    {
+      "type": "app",
+      "title": "APK Android release terbaru",
+      "url": "app/build/app/outputs/flutter-apk/app-release.apk",
+      "at": "2026-12-21T06:54:02.838Z"
+    },
+    {
+      "type": "app",
+      "title": "Screenshot Beranda emulator terbaru",
+      "url": ".builder/artifacts/build/android/home.png",
+      "at": "2026-12-21T07:43:24.779Z"
+    },
+    {
+      "type": "app",
+      "title": "Screenshot Papan Skor landscape terbaru",
+      "url": ".builder/artifacts/build/android/game.png",
+      "at": "2026-12-21T07:43:24.832Z"
+    },
+    {
+      "type": "app",
+      "title": "APK Android release terbaru",
+      "url": "app/build/app/outputs/flutter-apk/app-release.apk",
+      "at": "2026-12-21T07:54:21.685Z"
+    },
+    {
+      "type": "app",
+      "title": "Screenshot Beranda emulator terbaru",
+      "url": ".builder/artifacts/build/android/home.png",
+      "at": "2026-12-21T07:54:21.745Z"
+    },
+    {
+      "type": "app",
+      "title": "Screenshot Papan Skor landscape terbaru",
+      "url": ".builder/artifacts/build/android/game.png",
+      "at": "2026-12-21T07:54:21.805Z"
+    },
+    {
+      "type": "app",
+      "title": "APK Android release (SQLite + Arena Scoreboard)",
+      "url": "app/build/app/outputs/flutter-apk/app-release.apk",
+      "at": "2026-12-24T03:24:06.907Z"
+    }
+  ],
+  "tests": [],
+  "issues": [],
+  "updatedAt": "2026-12-24T03:24:06.954Z"
+}
