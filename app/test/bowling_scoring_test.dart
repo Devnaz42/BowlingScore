@@ -127,4 +127,21 @@ void main() {
       expect(BowlingScoring.frameBoxSymbols([9, 0], 9), ['9', '-', '']);
     });
   });
+
+  group('Arena callout detection', () {
+    test('detects STRIKE, DOUBLE, TURKEY, FOUR-BAGGER, SPARE, PERFECT 300', () {
+      expect(BowlingScoring.detectRollCallout([], 10), 'STRIKE!');
+      expect(BowlingScoring.detectRollCallout([10], 10), 'DOUBLE!');
+      expect(BowlingScoring.detectRollCallout([10, 10], 10), 'TURKEY!');
+      expect(BowlingScoring.detectRollCallout([10, 10, 10], 10), 'FOUR-BAGGER!');
+      expect(
+        BowlingScoring.detectRollCallout(List<int>.filled(11, 10), 10),
+        'PERFECT 300!',
+      );
+      expect(BowlingScoring.detectRollCallout([7], 3), 'SPARE!');
+      // Gutter then 10 is a SPARE, not a STRIKE
+      expect(BowlingScoring.detectRollCallout([0], 10), 'SPARE!');
+      expect(BowlingScoring.detectRollCallout([7], 2), isNull);
+    });
+  });
 }

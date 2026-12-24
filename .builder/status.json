@@ -10,7 +10,7 @@
   "current": {
     "stage": "build",
     "status": "waiting_approval",
-    "message": "Migrasi SQLite, papan skor arena USBC (X / - 1-9), keypad Strike/Spare, 13/13 test lulus, dan APK release 48.1 MB siap ditinjau",
+    "message": "Tambahan banner callout Strike/Double/Turkey/Spare & tombol Batalkan Game di Beranda; 16/16 test lulus, APK 48.3 MB terpasang di emulator",
     "log": ".builder/logs/build-android.log"
   },
   "stages": [
@@ -160,5 +160,5 @@
   ],
   "tests": [],
   "issues": [],
-  "updatedAt": "2026-12-24T03:24:06.954Z"
+  "updatedAt": "2026-12-24T06:05:53.129Z"
 }

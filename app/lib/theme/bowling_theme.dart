@@ -94,6 +94,9 @@ String formatGameSessionTitle(DateTime dateTime, bool isId) {
 String formatDateShort(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
+String formatTimeShort(DateTime d) =>
+    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
 class BowlingBottomNav extends StatelessWidget {
   const BowlingBottomNav({
     super.key,

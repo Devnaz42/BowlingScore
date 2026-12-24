@@ -12,7 +12,7 @@ class BowlingDatabase {
   static final BowlingDatabase instance = BowlingDatabase._();
 
   static const _dbName = 'skor_bowling.db';
-  static const _dbVersion = 1;
+  static const _dbVersion = 2;
 
   Database? _db;
 
@@ -27,9 +27,16 @@ class BowlingDatabase {
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
     await _ensureSeedOrMigrate(_db!);
     return _db!;
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE games ADD COLUMN title TEXT');
+    }
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -46,6 +53,7 @@ class BowlingDatabase {
     await db.execute('''
       CREATE TABLE games (
         id TEXT PRIMARY KEY,
+        title TEXT,
         status TEXT NOT NULL,
         started_at TEXT NOT NULL,
         completed_at TEXT
@@ -241,10 +249,14 @@ class BowlingDatabase {
 
   // ---------------- GAMES & ROLLS ----------------
 
-  Future<GameRecord> startNewGame(List<Player> orderedPlayers) async {
+  Future<GameRecord> startNewGame(
+    List<Player> orderedPlayers, {
+    String? title,
+  }) async {
     final db = await database;
     final now = DateTime.now();
     final gameId = 'g_${now.microsecondsSinceEpoch}';
+    final cleanTitle = title?.trim();
 
     await db.transaction((txn) async {
       // Any prior incomplete game is replaced by starting a fresh game
@@ -252,6 +264,7 @@ class BowlingDatabase {
 
       await txn.insert('games', {
         'id': gameId,
+        'title': (cleanTitle == null || cleanTitle.isEmpty) ? null : cleanTitle,
         'status': 'in_progress',
         'started_at': now.toIso8601String(),
         'completed_at': null,
@@ -339,6 +352,7 @@ class BowlingDatabase {
 
     return GameRecord(
       id: gameRow['id'] as String,
+      title: gameRow['title'] as String?,
       status: gameRow['status'] as String,
       startedAt: DateTime.parse(gameRow['started_at'] as String),
       completedAt: gameRow['completed_at'] == null
@@ -400,6 +414,11 @@ class BowlingDatabase {
       whereArgs: [gameId],
     );
     return loadGameById(gameId);
+  }
+
+  Future<void> discardInProgressGame() async {
+    final db = await database;
+    await db.delete('games', where: "status = 'in_progress'");
   }
 
   /// Returns list of final scores from COMPLETED games keyed by stable playerId.
