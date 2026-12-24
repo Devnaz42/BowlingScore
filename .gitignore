@@ -1,0 +1,19 @@
+# Build & Flutter artifacts
+app/.env
+app/build/
+app/.dart_tool/
+app/.flutter-plugins-dependencies
+app/.idea/
+app/*.iml
+
+# Temporary debug screenshots in app root
+app/*.png
+
+# Mobile App Builder transient logs & screenshots
+.builder/artifacts/
+.builder/logs/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
