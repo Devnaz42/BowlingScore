@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/bowling_models.dart';
@@ -15,6 +16,22 @@ class ResultScreen extends StatelessWidget {
   final GameRecord game;
   final bool isId;
   final VoidCallback onPlayAgain;
+
+  Future<void> _openFullScoreboard(BuildContext context) async {
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    if (context.mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ScoreDetailScreen(game: game, isId: isId),
+        ),
+      );
+    }
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +79,7 @@ class ResultScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${formatGameSessionTitle(game.startedAt, isId)} · ${formatDateShort(game.completedAt ?? game.startedAt)}',
+              '${game.displayTitle(isId)} · ${formatDateShort(game.completedAt ?? game.startedAt)}',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
@@ -171,14 +188,11 @@ class ResultScreen extends StatelessWidget {
               );
             }),
             const SizedBox(height: 14),
-            FilledButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ScoreDetailScreen(game: game, isId: isId),
-                ),
-              ),
-              child: Text(
+            FilledButton.icon(
+              key: const Key('result_full_scoreboard_button'),
+              onPressed: () => _openFullScoreboard(context),
+              icon: const Icon(Icons.screen_rotation_alt_rounded, size: 18),
+              label: Text(
                 isId ? 'Lihat Scoreboard Lengkap' : 'View Full Scoreboard',
               ),
             ),
@@ -223,6 +237,8 @@ class _StatChip extends StatelessWidget {
   }
 }
 
+/// Full-width landscape arena scoreboard (read-only) so all 10 frames are
+/// visible at once without horizontal scrolling.
 class ScoreDetailScreen extends StatelessWidget {
   const ScoreDetailScreen({
     super.key,
@@ -235,43 +251,148 @@ class ScoreDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topScore = game.participants.isEmpty
+        ? null
+        : game.participants
+              .map((p) => p.finalScore ?? 0)
+              .reduce((a, b) => a > b ? a : b);
+    final winner = game.participants.isEmpty
+        ? null
+        : game.participants.firstWhere(
+            (p) => (p.finalScore ?? 0) == topScore,
+            orElse: () => game.participants.first,
+          );
+
     return Scaffold(
       backgroundColor: BowlingColors.arenaDeep,
-      appBar: AppBar(
-        backgroundColor: BowlingColors.arenaDeep,
-        foregroundColor: Colors.white,
-        title: Text(isId ? 'Scoreboard Lengkap' : 'Full Scoreboard'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(14),
-        children: [
-          Text(
-            '${formatGameSessionTitle(game.startedAt, isId)} · ${formatDateShort(game.completedAt ?? game.startedAt)}',
-            style: const TextStyle(
-              color: BowlingColors.cyan,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              BowlingColors.arenaIndigoTop,
+              BowlingColors.arenaIndigoMid,
+              BowlingColors.arenaDeep,
+            ],
+            stops: [0, 0.46, 1],
           ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: 720,
-              child: Column(
-                children: [
-                  ArenaScoreboardHeader(isId: isId),
-                  ...game.participants.map(
-                    (part) => ArenaScoreboardRow(
-                      participant: part,
-                      rowHeight: 58,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      key: const Key('score_detail_back_button'),
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.arrow_back, size: 19),
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0xff162835),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(34, 34),
+                        padding: EdgeInsets.zero,
+                      ),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isId ? 'SCOREBOARD LENGKAP' : 'FULL SCOREBOARD',
+                            style: const TextStyle(
+                              color: BowlingColors.lime,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.5,
+                              fontSize: 10,
+                            ),
+                          ),
+                          Text(
+                            game.displayTitle(isId),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xff20343d),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: const Color(0x5559d5e8)),
+                      ),
+                      child: Text(
+                        '${formatDateShort(game.completedAt ?? game.startedAt)} · ${formatTimeShort(game.startedAt)}',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          color: BowlingColors.cyan,
+                        ),
+                      ),
+                    ),
+                    if (winner != null) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0x28ffc928),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: BowlingColors.arenaGold),
+                        ),
+                        child: Text(
+                          '🏆 ${winner.player.name} · ${winner.finalScore ?? 0}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                            color: BowlingColors.arenaGold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ArenaScoreboardHeader(
+                  isId: isId,
+                  playerColWidth: 110,
+                  totalColWidth: 56,
+                ),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: game.participants.length,
+                    itemBuilder: (_, index) {
+                      final part = game.participants[index];
+                      final isWinner =
+                          topScore != null && (part.finalScore ?? 0) == topScore;
+                      return ArenaScoreboardRow(
+                        participant: part,
+                        isActive: isWinner,
+                        playerColWidth: 110,
+                        totalColWidth: 56,
+                        rowHeight: 56,
+                      );
+                    },
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -22,6 +22,40 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onHistory;
   final VoidCallback onPlayers;
 
+  Future<void> _confirmDiscardGame(BuildContext context) async {
+    final isId = controller.isId;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          isId ? 'Batalkan permainan berjalan?' : 'Discard active game?',
+        ),
+        content: Text(
+          isId
+              ? 'Skor permainan yang belum selesai ini akan dihapus. Riwayat permainan yang sudah selesai tetap aman.'
+              : 'This unfinished game will be removed. Completed match history will remain safe.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(isId ? 'Kembali' : 'Keep'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xffe05353),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () async {
+              await controller.discardActiveGame();
+              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            },
+            child: Text(isId ? 'Batalkan Game' : 'Discard Game'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -119,14 +153,16 @@ class HomeScreen extends StatelessWidget {
                         isId: isId,
                         muted: muted,
                         inProgress: activeGame != null,
-                        title: formatGameSessionTitle(
-                          (activeGame ?? latestCompleted)!.startedAt,
+                        title: (activeGame ?? latestCompleted)!.displayTitle(
                           isId,
                         ),
                         subtitle: activeGame != null
                             ? '${activeGame.participants.length} ${isId ? 'pemain' : 'players'} · Frame ${BowlingScoring.currentFrameNumber(activeGame.participants.first.rolls)}'
                             : '${latestCompleted!.participants.length} ${isId ? 'pemain' : 'players'} · ${formatDateShort(latestCompleted.startedAt)}',
                         onAction: activeGame != null ? onResume : onHistory,
+                        onDiscard: activeGame != null
+                            ? () => _confirmDiscardGame(context)
+                            : null,
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -271,6 +307,7 @@ class _StatusHighlightCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onAction,
+    this.onDiscard,
   });
 
   final bool dark;
@@ -280,6 +317,7 @@ class _StatusHighlightCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onAction;
+  final VoidCallback? onDiscard;
 
   @override
   Widget build(BuildContext context) {
@@ -293,20 +331,49 @@ class _StatusHighlightCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              color: dark ? const Color(0xff20343d) : const Color(0xffe0f2f2),
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: Text(
-              '• ${inProgress ? (isId ? 'PERMAINAN BERJALAN' : 'GAME IN PROGRESS') : (isId ? 'PERMAINAN SELESAI' : 'LAST COMPLETED GAME')}',
-              style: TextStyle(
-                fontSize: 11,
-                color: dark ? BowlingColors.cyan : BowlingColors.cyanLight,
-                fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: dark
+                      ? const Color(0xff20343d)
+                      : const Color(0xffe0f2f2),
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                child: Text(
+                  '• ${inProgress ? (isId ? 'PERMAINAN BERJALAN' : 'GAME IN PROGRESS') : (isId ? 'PERMAINAN SELESAI' : 'LAST COMPLETED GAME')}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: dark ? BowlingColors.cyan : BowlingColors.cyanLight,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
+              const Spacer(),
+              if (onDiscard != null)
+                TextButton.icon(
+                  key: const Key('home_discard_game_button'),
+                  onPressed: onDiscard,
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xffff7a7a),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    minimumSize: const Size(0, 30),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: const Icon(Icons.close_rounded, size: 15),
+                  label: Text(
+                    isId ? 'Batalkan' : 'Discard',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 12),
           Row(

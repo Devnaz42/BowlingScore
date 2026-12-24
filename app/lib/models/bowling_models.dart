@@ -1,3 +1,4 @@
+import '../theme/bowling_theme.dart';
 import 'bowling_scoring.dart';
 
 class Player {
@@ -70,6 +71,7 @@ class GameParticipant {
 class GameRecord {
   GameRecord({
     required this.id,
+    this.title,
     required this.status,
     required this.startedAt,
     this.completedAt,
@@ -77,6 +79,7 @@ class GameRecord {
   });
 
   final String id;
+  final String? title;
   final String status; // 'in_progress' | 'completed'
   final DateTime startedAt;
   final DateTime? completedAt;
@@ -86,6 +89,12 @@ class GameRecord {
   bool get isInProgress => status == 'in_progress';
   bool get allPlayersComplete =>
       participants.isNotEmpty && participants.every((p) => p.isComplete);
+
+  String displayTitle(bool isId) {
+    final custom = title?.trim();
+    if (custom != null && custom.isNotEmpty) return custom;
+    return '${formatGameSessionTitle(startedAt, isId)} · ${formatTimeShort(startedAt)}';
+  }
 }
 
 class AppSettings {

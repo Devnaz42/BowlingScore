@@ -221,17 +221,14 @@ class HistoryScreen extends StatelessWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              formatGameSessionTitle(
-                                                game.startedAt,
-                                                isId,
-                                              ),
+                                              game.displayTitle(isId),
                                               style: const TextStyle(
                                                 fontWeight: FontWeight.w800,
                                                 fontSize: 17,
                                               ),
                                             ),
                                             Text(
-                                              '$date · ${game.participants.length} ${controller.tr('pemain', 'players')}',
+                                              '$date · ${formatTimeShort(game.startedAt)} · ${game.participants.length} ${controller.tr('pemain', 'players')}',
                                               style: TextStyle(
                                                 color: Theme.of(
                                                   context,

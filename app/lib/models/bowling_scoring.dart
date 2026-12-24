@@ -264,4 +264,38 @@ class BowlingScoring {
       gutters: gutters,
     );
   }
+
+  /// Detects celebratory bowling callout for a roll just thrown:
+  /// returns 'PERFECT 300!', 'STRIKE!', 'DOUBLE!', 'TURKEY!', 'FOUR-BAGGER!',
+  /// '`N` STRIKES!', 'SPARE!', or null for regular rolls.
+  static String? detectRollCallout(List<int> priorRolls, int pins) {
+    if (!isValidRoll(priorRolls, pins)) return null;
+    final fresh = isFreshRack(priorRolls);
+    final maxPins = maxValidPins(priorRolls);
+    final next = [...priorRolls, pins];
+
+    if (total(next) == 300) return 'PERFECT 300!';
+
+    if (fresh && pins == 10) {
+      var streak = 0;
+      for (var i = next.length - 1; i >= 0; i--) {
+        if (next[i] == 10 && isFreshRack(next.sublist(0, i))) {
+          streak++;
+        } else {
+          break;
+        }
+      }
+      if (streak == 1) return 'STRIKE!';
+      if (streak == 2) return 'DOUBLE!';
+      if (streak == 3) return 'TURKEY!';
+      if (streak == 4) return 'FOUR-BAGGER!';
+      return '$streak STRIKES!';
+    }
+
+    if (!fresh && pins == maxPins) {
+      return 'SPARE!';
+    }
+
+    return null;
+  }
 }

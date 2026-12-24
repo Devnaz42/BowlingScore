@@ -77,8 +77,8 @@ class _BowlingAppState extends State<BowlingApp> {
       MaterialPageRoute(
         builder: (_) => SetupScreen(
           controller: _controller,
-          onStart: (orderedPlayers) async {
-            await _controller.startNewGame(orderedPlayers);
+          onStart: (orderedPlayers, gameTitle) async {
+            await _controller.startNewGame(orderedPlayers, title: gameTitle);
             if (!mounted) return;
             navigatorKey.currentState!.pop();
             await _openGameScreen();

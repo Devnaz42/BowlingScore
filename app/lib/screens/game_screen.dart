@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/bowling_models.dart';
@@ -22,11 +24,35 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   int activeIndex = 0;
+  Timer? _calloutTimer;
+  _ArenaCallout? _callout;
 
   @override
   void initState() {
     super.initState();
     _syncInitialActivePlayer();
+  }
+
+  @override
+  void dispose() {
+    _calloutTimer?.cancel();
+    super.dispose();
+  }
+
+  void _triggerCallout(Player player, String label) {
+    _calloutTimer?.cancel();
+    setState(() {
+      _callout = _ArenaCallout(
+        playerName: player.name,
+        avatar: player.avatar,
+        label: label,
+        isSpare: label == 'SPARE!',
+        isPerfect: label == 'PERFECT 300!',
+      );
+    });
+    _calloutTimer = Timer(const Duration(milliseconds: 1450), () {
+      if (mounted) setState(() => _callout = null);
+    });
   }
 
   void _syncInitialActivePlayer() {
@@ -61,8 +87,15 @@ class _GameScreenState extends State<GameScreen> {
     final framesBefore = BowlingScoring.completedFrames(
       currentParticipant.rolls,
     );
+    final callout = BowlingScoring.detectRollCallout(
+      currentParticipant.rolls,
+      pins,
+    );
     await widget.controller.recordRoll(currentParticipant.player.id, pins);
     if (!mounted) return;
+    if (callout != null) {
+      _triggerCallout(currentParticipant.player, callout);
+    }
 
     final updatedGame = widget.controller.activeGame;
     if (updatedGame == null) return;
@@ -100,6 +133,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   Future<void> _handleUndo() async {
+    _calloutTimer?.cancel();
+    if (_callout != null) setState(() => _callout = null);
     final undonePlayerId = await widget.controller.undoLastRoll();
     if (!mounted || undonePlayerId == null) return;
     final game = widget.controller.activeGame;
@@ -142,24 +177,26 @@ class _GameScreenState extends State<GameScreen> {
 
         return Scaffold(
           backgroundColor: BowlingColors.arenaDeep,
-          body: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  BowlingColors.arenaIndigoTop,
-                  BowlingColors.arenaIndigoMid,
-                  BowlingColors.arenaDeep,
-                ],
-                stops: [0, 0.46, 1],
-              ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
+          body: Stack(
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      BowlingColors.arenaIndigoTop,
+                      BowlingColors.arenaIndigoMid,
+                      BowlingColors.arenaDeep,
+                    ],
+                    stops: [0, 0.46, 1],
+                  ),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Row(
+                      children: [
                     // Left: Arena Scoreboard
                     Expanded(
                       flex: 11,
@@ -192,7 +229,7 @@ class _GameScreenState extends State<GameScreen> {
                                     ),
                                   ),
                                   Text(
-                                    formatGameSessionTitle(game.startedAt, isId),
+                                    game.displayTitle(isId),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 13,
@@ -421,8 +458,113 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
-        );
+          // Celebratory arena callout banner (non-blocking)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: ScaleTransition(
+                      scale: Tween<double>(begin: 0.82, end: 1.0).animate(
+                        CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+                      ),
+                      child: child,
+                    ),
+                  ),
+                  child: _callout == null
+                      ? const SizedBox.shrink()
+                      : _ArenaCalloutBanner(
+                          key: ValueKey(
+                            '${_callout!.playerName}-${_callout!.label}',
+                          ),
+                          callout: _callout!,
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
       },
+    );
+  }
+}
+
+class _ArenaCallout {
+  const _ArenaCallout({
+    required this.playerName,
+    required this.avatar,
+    required this.label,
+    required this.isSpare,
+    required this.isPerfect,
+  });
+
+  final String playerName;
+  final String avatar;
+  final String label;
+  final bool isSpare;
+  final bool isPerfect;
+
+  String get icon {
+    if (isPerfect) return '👑';
+    if (isSpare) return '✨';
+    if (label == 'TURKEY!') return '🦃';
+    if (label == 'DOUBLE!') return '🔥';
+    return '⚡';
+  }
+}
+
+class _ArenaCalloutBanner extends StatelessWidget {
+  const _ArenaCalloutBanner({super.key, required this.callout});
+  final _ArenaCallout callout;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = callout.isPerfect
+        ? BowlingColors.arenaGold
+        : callout.isSpare
+        ? BowlingColors.cyan
+        : BowlingColors.lime;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xe80b1224),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: accent, width: 2.5),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.42),
+            blurRadius: 28,
+            spreadRadius: 2,
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '${callout.icon}  ${callout.label}',
+            style: TextStyle(
+              color: accent,
+              fontSize: 30,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '${callout.avatar} ${callout.playerName}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -69,8 +69,11 @@ class BowlingController extends ChangeNotifier {
     return archived;
   }
 
-  Future<GameRecord> startNewGame(List<Player> orderedPlayers) async {
-    activeGame = await _db.startNewGame(orderedPlayers);
+  Future<GameRecord> startNewGame(
+    List<Player> orderedPlayers, {
+    String? title,
+  }) async {
+    activeGame = await _db.startNewGame(orderedPlayers, title: title);
     notifyListeners();
     return activeGame!;
   }
@@ -113,6 +116,12 @@ class BowlingController extends ChangeNotifier {
     playerScores = await _db.loadCompletedPlayerScores();
     notifyListeners();
     return finished;
+  }
+
+  Future<void> discardActiveGame() async {
+    await _db.discardInProgressGame();
+    activeGame = null;
+    notifyListeners();
   }
 
   int? averageForPlayer(String playerId) {

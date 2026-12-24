@@ -12,7 +12,7 @@ class SetupScreen extends StatefulWidget {
   });
 
   final BowlingController controller;
-  final ValueChanged<List<Player>> onStart;
+  final void Function(List<Player> orderedPlayers, String? gameTitle) onStart;
 
   @override
   State<SetupScreen> createState() => _SetupScreenState();
@@ -20,11 +20,18 @@ class SetupScreen extends StatefulWidget {
 
 class _SetupScreenState extends State<SetupScreen> {
   final List<String> _selectedIds = [];
+  final TextEditingController _gameNameController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _selectedIds.addAll(widget.controller.players.take(3).map((p) => p.id));
+  }
+
+  @override
+  void dispose() {
+    _gameNameController.dispose();
+    super.dispose();
   }
 
   Future<void> _createPlayer() async {
@@ -163,13 +170,42 @@ class _SetupScreenState extends State<SetupScreen> {
                       const SizedBox(height: 6),
                       Text(
                         isId
-                            ? 'Pilih 1 sampai 6 pemain tersimpan dan atur urutan giliran.'
-                            : 'Choose 1 to 6 saved players and set their turn order.',
+                            ? 'Beri nama permainan lalu pilih 1 sampai 6 pemain.'
+                            : 'Name your game and choose 1 to 6 saved players.',
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
+                      TextField(
+                        key: const Key('setup_game_name_field'),
+                        controller: _gameNameController,
+                        textCapitalization: TextCapitalization.sentences,
+                        onChanged: (_) => setState(() {}),
+                        decoration: InputDecoration(
+                          labelText: isId
+                              ? 'Nama permainan (opsional)'
+                              : 'Game name (optional)',
+                          hintText: isId
+                              ? 'Contoh: Bowling Bareng Kelas'
+                              : 'e.g. Friday Night Match',
+                          prefixIcon: const Icon(Icons.edit_note_rounded),
+                          suffixIcon: _gameNameController.text.isNotEmpty
+                              ? IconButton(
+                                  onPressed: () => setState(
+                                    () => _gameNameController.clear(),
+                                  ),
+                                  icon: const Icon(Icons.clear, size: 18),
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: Theme.of(context).colorScheme.surface,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
                       ...players.map((p) {
                         final orderIndex = _selectedIds.indexOf(p.id);
                         final active = orderIndex >= 0;
@@ -319,7 +355,10 @@ class _SetupScreenState extends State<SetupScreen> {
                       key: const Key('setup_start_game_button'),
                       onPressed: orderedSelected.isEmpty
                           ? null
-                          : () => widget.onStart(orderedSelected),
+                          : () => widget.onStart(
+                              orderedSelected,
+                              _gameNameController.text.trim(),
+                            ),
                       child: Text(
                         isId ? 'Mulai Permainan →' : 'Start Game →',
                       ),
