@@ -1,0 +1,50 @@
+{"t":"2026-12-20T13:15:04.817Z","stage":"intake","msg":"Project Skor Bowling dibuat (android)","level":"info"}
+{"t":"2026-12-20T13:15:04.887Z","stage":"intake","msg":"Brief Skor Bowling disusun","level":"info"}
+{"t":"2026-12-20T13:15:04.947Z","stage":"design","msg":"Menyiapkan lima rancangan layar","level":"info"}
+{"t":"2026-12-20T13:15:04.995Z","stage":"design","msg":"Hasil baru: PRD","level":"info"}
+{"t":"2026-12-20T13:15:05.044Z","stage":"design","msg":"Hasil baru: Desain","level":"info"}
+{"t":"2026-12-20T13:28:25.786Z","stage":"design","msg":"PRD diperluas: ID pemain, undo, auto-save dan resume","level":"info"}
+{"t":"2026-12-20T13:28:25.842Z","stage":"design","msg":"Menunggu persetujuan PRD dan enam layar desain","level":"info"}
+{"t":"2026-12-20T13:28:25.902Z","stage":"design","msg":"Hasil baru: Enam layar UI","level":"info"}
+{"t":"2026-12-20T13:36:32.013Z","stage":"design","msg":"Frame-10 X-7-5 validation added; UI language switched to English","level":"info"}
+{"t":"2026-12-20T13:36:32.066Z","stage":"design","msg":"English PRD and UI designs ready for review","level":"info"}
+{"t":"2026-12-20T13:36:32.127Z","stage":"design","msg":"Hasil baru: PRD","level":"info"}
+{"t":"2026-12-20T13:43:32.822Z","stage":"design","msg":"Menyelaraskan bahasa mockup dan navigasi Pengaturan","level":"info"}
+{"t":"2026-12-20T13:52:19.747Z","stage":"design","msg":"ready","level":"info"}
+{"t":"2026-12-20T13:52:19.793Z","stage":"design","msg":"Hasil baru: Mockup","level":"info"}
+{"t":"2026-12-20T14:01:44.719Z","stage":"design","msg":"Scoreboard arena diperbarui; avatar pemain dapat dipilih","level":"info"}
+{"t":"2026-12-20T14:01:57.421Z","stage":"design","msg":"Scoreboard arena dan avatar pemain siap ditinjau","level":"info"}
+{"t":"2026-12-20T14:01:57.474Z","stage":"design","msg":"Hasil baru: Mockup PNG terbaru","level":"info"}
+{"t":"2026-12-20T14:15:32.192Z","stage":"design","msg":"Bottom navigation diperbarui; Beranda menonjol di tengah dan kontrol tema ditambahkan","level":"info"}
+{"t":"2026-12-20T14:15:32.236Z","stage":"design","msg":"Hasil baru: Mockup Beranda terbaru","level":"info"}
+{"t":"2026-12-20T14:17:28.020Z","stage":"design","msg":"Pill bar diperkecil dan warna mengikuti tema terang/gelap","level":"info"}
+{"t":"2026-12-20T14:19:00.903Z","stage":"design","msg":"Preferensi light/dark disinkronkan lintas layar","level":"info"}
+{"t":"2026-12-20T14:19:19.642Z","stage":"design","msg":"Semua layar memiliki kontrol tema bersama; PNG dirender ulang","level":"info"}
+{"t":"2026-12-20T14:20:30.839Z","stage":"design","msg":"Papan skor diperbaiki agar 10 frame muat pada lebar portrait","level":"info"}
+{"t":"2026-12-20T14:26:46.718Z","stage":"build","msg":"Memeriksa toolchain Android untuk mulai build","level":"info"}
+{"t":"2026-12-20T21:35:22.570Z","stage":"build","msg":"Hasil baru: APK Android release","level":"info"}
+{"t":"2026-12-20T21:35:22.680Z","stage":"build","msg":"Hasil baru: Screenshot Beranda emulator","level":"info"}
+{"t":"2026-12-20T21:35:22.726Z","stage":"build","msg":"Hasil baru: Screenshot Papan Skor landscape","level":"info"}
+{"t":"2026-12-20T21:35:22.773Z","stage":"build","msg":"Build Android dan screenshot emulator siap untuk ditinjau","level":"info"}
+{"t":"2026-12-21T06:27:02.385Z","stage":"design","msg":"Tombol tema diseragamkan bulat dan menyesuaikan warna tiap mode","level":"info"}
+{"t":"2026-12-21T06:30:15.509Z","stage":"design","msg":"Tombol kembali bulat ditambahkan di seluruh layar turunan","level":"info"}
+{"t":"2026-12-21T06:31:13.695Z","stage":"design","msg":"Tombol kembali bulat ditambahkan dan diverifikasi pada scoreboard landscape","level":"info"}
+{"t":"2026-12-21T06:38:15.056Z","stage":"design","msg":"Pill bar navigasi ditambahkan pada Pemain dan Riwayat; tab aktif tampil menonjol","level":"info"}
+{"t":"2026-12-21T06:38:58.461Z","stage":"design","msg":"Pill bar pada Riwayat dan Pemain; tab aktif menonjol dan tombol kembali dihapus","level":"info"}
+{"t":"2026-12-21T06:39:47.561Z","stage":"design","msg":"Posisi pill bar Beranda diperbaiki agar tidak bergeser","level":"info"}
+{"t":"2026-12-21T06:51:20.146Z","stage":"design","msg":"Pengaturan diringkas; Kelola mengarah ke Pemain; teks halaman dirapikan","level":"info"}
+{"t":"2026-12-21T06:54:02.792Z","stage":"build","msg":"APK release diperbarui: bahasa, pengaturan, kelola pemain, dan alur permainan selesai","level":"info"}
+{"t":"2026-12-21T06:54:02.839Z","stage":"build","msg":"Hasil baru: APK Android release terbaru","level":"info"}
+{"t":"2026-12-21T07:31:38.874Z","stage":"build","msg":"Memasang APK release terbaru ke emulator Android dan menangkap screenshot","level":"info"}
+{"t":"2026-12-21T07:39:10.243Z","stage":"build","msg":"Build terbaru terpasang; verifikasi Settings, English, tema dan scoreboard di emulator","level":"info"}
+{"t":"2026-12-21T07:43:24.780Z","stage":"build","msg":"Hasil baru: Screenshot Beranda emulator terbaru","level":"info"}
+{"t":"2026-12-21T07:43:24.833Z","stage":"build","msg":"Hasil baru: Screenshot Papan Skor landscape terbaru","level":"info"}
+{"t":"2026-12-21T07:43:24.877Z","stage":"build","msg":"Build Android dan screenshot terbaru siap ditinjau di Gerbang 2","level":"info"}
+{"t":"2026-12-21T07:43:35.153Z","stage":"build","msg":"Manual emulator check complete: settings, English switch, landscape game, roll save and resume","level":"info"}
+{"t":"2026-12-21T07:54:21.686Z","stage":"build","msg":"Hasil baru: APK Android release terbaru","level":"info"}
+{"t":"2026-12-21T07:54:21.745Z","stage":"build","msg":"Hasil baru: Screenshot Beranda emulator terbaru","level":"info"}
+{"t":"2026-12-21T07:54:21.805Z","stage":"build","msg":"Hasil baru: Screenshot Papan Skor landscape terbaru","level":"info"}
+{"t":"2026-12-21T07:54:21.863Z","stage":"build","msg":"Perbaikan navigasi dan nomor frame diverifikasi pada emulator; aplikasi dibiarkan terbuka di papan skor","level":"info"}
+{"t":"2026-12-24T03:14:17.498Z","stage":"build","msg":"Memperbaiki scoring, migrasi SQLite, dan upgrade papan skor arena","level":"info"}
+{"t":"2026-12-24T03:24:06.907Z","stage":"build","msg":"Hasil baru: APK Android release (SQLite + Arena Scoreboard)","level":"info"}
+{"t":"2026-12-24T03:24:06.953Z","stage":"build","msg":"Migrasi SQLite, papan skor arena USBC (X / - 1-9), keypad Strike/Spare, 13/13 test lulus, dan APK release 48.1 MB siap ditinjau","level":"info"}
