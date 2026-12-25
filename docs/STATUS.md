@@ -1,29 +1,55 @@
-# Status — Skor Bowling
+# Laporan Akhir — Skor Bowling (v1.1)
 
-## Gerbang 2 — Build Android untuk ditinjau
-- APK release terbaru: `app/build/app/outputs/flutter-apk/app-release.apk` (48.3 MB).
-- `flutter analyze`: **No issues found!** (0 error, 0 warning, 0 info).
-- `flutter test`: **16/16 test lulus** (12 unit test scoring + simbol USBC + validasi transisi frame + deteksi callout Strike/Double/Turkey/Spare/Perfect 300 + 4 unit/widget test `GameRecord.displayTitle`, `ArenaScoreboardRow`, dan `ScoreDetailScreen` landscape).
+Aplikasi Android offline berbasis **Flutter + SQLite** untuk mencatat dan menghitung skor bowling **1–6 pemain** dengan papan skor bergaya monitor arena bowling standar **USBC** (`X`, `/`, `-`, `1–9`).
 
-## Pembaruan Utama (Sesuai Kriteria UAS & PRD)
+- **Repository GitHub:** https://github.com/Devnaz42/BowlingScore (`main` — PR `version 1.0` & `version 1.1` ter-merge)
+- **APK Android Release:** `app/build/app/outputs/flutter-apk/app-release.apk` (48.3 MB)
+
+---
+
+## Ringkasan Fitur yang Dibangun
 1. **Engine Scoring & Simbol Resmi USBC (`app/lib/models/bowling_scoring.dart`)**
-   - Validasi pin ketat lewat `maxValidPins` & `isFreshRack`: memperbaiki bug lemparan pertama setelah open frame dan transisi Frame 9 → Frame 10.
-   - Simbol kotak resmi: **`X`** (Strike di kotak kanan atas Frame 1–9, dan semua kombinasi strike Frame 10 seperti `X | X | X`, `5 | / | X`), **`/`** (Spare termasuk `- | /` dan `X | 7 | /`), **`-`** (Miss/Gutter 0 pin), dan angka **`1`–`9`**.
-   - `runningTotal` untuk total skor berjalan secara real-time, serta `stats` per pemain (strike, spare, open frame, gutter) yang akurat termasuk Frame 10.
-2. **Papan Skor Arena Asli & Keypad Pintar (`app/lib/widgets/arena_scoreboard.dart`, `app/lib/screens/game_screen.dart`)**
-   - Setiap frame memakai **2 sub-kotak lemparan (Frame 1–9)** dan **3 sub-kotak lemparan lebih lebar (Frame 10)** dengan skor kumulatif besar di bawah dan kolom **TOTAL** real-time di kanan.
-   - Keypad angka `−` (`0`) sampai `9` + tombol dinamis **`X STRIKE (10)`** saat rack penuh atau **`/ SPARE (sisa)`** saat lemparan ke-2, mencegah input pin tidak valid.
-   - **Undo global** menghapus lemparan terakhir di SQLite dan otomatis mengembalikan giliran ke pemain tersebut.
-   - Daftar pemain di `GameScreen` scrollable (`ListView`) agar aman untuk 1–6 pemain di landscape, serta perbaikan crash saat pemain terakhir menyelesaikan Frame 10.
-   - Banner callout animasi non-blocking ala monitor arena (`⚡ STRIKE!`, `🔥 DOUBLE!`, `🦃 TURKEY!`, `⚡ FOUR-BAGGER!`, `✨ SPARE!`, `👑 PERFECT 300!`) saat pemain mencetak strike/spare.
-   - Tombol **Batalkan** dengan dialog konfirmasi pada kartu *Permainan Berjalan* di Beranda (`discardActiveGame`), tanpa memengaruhi riwayat permainan selesai.
-   - `ScoreDetailScreen` (*Lihat Scoreboard Lengkap*) otomatis berputar ke **mode landscape penuh** tanpa scroll horizontal, menyorot pemenang, dan otomatis kembali ke portrait saat keluar.
-3. **Migrasi SQLite Lokal & Nama Permainan Kustom (`app/lib/data/bowling_database.dart`, `app/lib/screens/setup_screen.dart`)**
-   - Skema SQLite v2 (`players`, `games` + kolom `title`, `game_players`, `rolls`, `settings`) dengan `onUpgrade` otomatis & migrasi satu kali dari `SharedPreferences`.
-   - Input **Nama permainan** di bagian atas `SetupScreen` (opsional, dengan fallback otomatis berupa hari + waktu, mis. `Kamis siang · 12:15`), tampil konsisten di kartu **Permainan Berjalan** Beranda, header **Papan Skor**, **Hasil**, **Scoreboard Lengkap**, dan **Riwayat**.
-   - Arsip aman pemain (`archived_at`) bila sudah memiliki riwayat game; hapus permanen bila belum pernah bermain.
-   - `SetupScreen` mendukung urutan pilihan 1–6 pemain yang dapat digeser naik/turun (`↑`/`↓`).
-   - Seluruh layar (`Home`, `Setup`, `Players`, `History`, `Result`, `Settings`) terhubung reaktif lewat `BowlingController`, memperbaiki bug dialog `Navigator.pop`, sinkronisasi switch Mode Gelap, refresh daftar pemain, dan judul sesi dinamis.
+   - Validasi pin ketat (`maxValidPins`, `isFreshRack`): mendukung 10 frame, bonus strike/spare, aturan Frame 10 hingga 3 lemparan, skor maksimal `300`, menolak lemparan ilegal (`7` lalu `5`, `X-7-5`), dan menerima `X-7-3`.
+   - Format kotak resmi: **2 sub-kotak (Frame 1–9)** dan **3 sub-kotak (Frame 10)** untuk simbol `X`, `/`, `-`, `1–9`, plus `runningTotal` real-time dan statistik per pemain (Strike, Spare, Open Frame, Gutter).
+2. **Papan Skor Arena & Keypad Pintar (`app/lib/widgets/arena_scoreboard.dart`, `app/lib/screens/game_screen.dart`)**
+   - Papan skor landscape kontras tinggi dengan highlight giliran aktif, 2-box/3-box frame asli, dan kolom **TOTAL** berjalan.
+   - Keypad angka `− (0)`–`9` + tombol dinamis **`X STRIKE (10)`** / **`/ SPARE (sisa pin)`** + **Undo global** yang mengembalikan giliran ke pemain lemparan terakhir.
+   - Banner callout animasi non-blocking (`⚡ STRIKE!`, `🔥 DOUBLE!`, `🦃 TURKEY!`, `⚡ FOUR-BAGGER!`, `✨ SPARE!`, `👑 PERFECT 300!`).
+   - **Scoreboard Lengkap (`ScoreDetailScreen`)** otomatis terbuka dalam **mode landscape penuh** tanpa scroll horizontal.
+3. **Penyimpanan Lokal SQLite v2 (`app/lib/data/bowling_database.dart`)**
+   - Tabel `players`, `games` (dengan kolom `title` kustom + fallback tanggal/jam), `game_players`, `rolls`, dan `settings`.
+   - Arsip aman pemain (`archived_at`), simpan & lanjutkan game `in_progress`, tombol **Batalkan Game** di Beranda, riwayat multi-game, rata-rata per ID pemain, serta pengaturan Bahasa Indonesia / English & Mode Gelap / Terang.
 
-## Lingkungan
-Windows 11, Flutter 3.50.3, Dart 3.14.3, Node v26.13.1.
+---
+
+## Hasil Verifikasi & Pengujian
+
+### 1. Static Analysis & Unit/Widget Test (Flutter)
+- `flutter analyze`: **No issues found!** (0 error, 0 warning, 0 info).
+- `flutter test`: **16/16 lulus** (`app/test/bowling_scoring_test.dart` & `app/test/arena_scoreboard_widget_test.dart`).
+
+### 2. E2E Testing Otomatis (Maestro CLI 2.14.0 di Android Emulator `Medium_Phone_API_37.0`)
+| Flow | Platform | Status | Cakupan Pengujian | Bukti Screenshot |
+| --- | --- | :---: | --- | --- |
+| `01-players` | Android | **PASS** | Navigasi ke Pemain, tambah pemain baru (`Budi`), verifikasi tersimpan & tampil, kembali ke Beranda | `.builder/artifacts/test/android/01-players.png` |
+| `02-game-scoring` | Android | **PASS** | Nama permainan kustom (`Latihan Sore`), input Strike `X`, `7` + Spare `/ (3)`, Gutter `−` + `9`, Undo, verifikasi kartu *Permainan Berjalan* di Beranda, dan *Batalkan Game* | `.builder/artifacts/test/android/02-game-scoring.png`, `.builder/artifacts/test/android/02-home-in-progress.png` |
+| `03-perfect-game-history` | Android | **PASS** | Nama game `Final UAS 300`, 1 pemain solo, 12x Strike → skor `300`, layar Hasil, **Scoreboard Lengkap landscape**, dan verifikasi tersimpan di Riwayat SQLite | `.builder/artifacts/test/android/03-result.png`, `.builder/artifacts/test/android/03-landscape-scoreboard.png`, `.builder/artifacts/test/android/03-history.png` |
+| `tour` | Android | **PASS** | Tur seluruh layar utama (`home`, `players`, `setup`, `game`, `history`) + banner callout arena | `.builder/artifacts/build/android/*.png` |
+
+**Issue tersisa:** Tidak ada (seluruh 4/4 E2E flow lulus, tahap `fix` di-skip).
+
+---
+
+## Cara Menjalankan Aplikasi & Test Maestro
+
+```powershell
+# Jalankan unit & widget test
+cd app
+flutter analyze
+flutter test
+
+# Jalankan E2E Maestro di emulator yang menyala (Windows PowerShell)
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+$env:PATH = "$env:JAVA_HOME\bin;$env:LOCALAPPDATA\Android\Sdk\platform-tools;$env:USERPROFILE\.maestro\maestro\bin;$env:PATH"
+maestro --device emulator-5554 test .maestro/flows
+```

@@ -1,0 +1,26 @@
+appId: com.skorbowling.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Permainan Baru"
+- takeScreenshot: .builder/artifacts/build/android/home
+- tapOn: "Pemain"
+- assertVisible: "Pemain tersimpan"
+- takeScreenshot: .builder/artifacts/build/android/players
+- tapOn: "Beranda"
+- tapOn: "Permainan Baru"
+- assertVisible: "Nama permainan.*"
+- tapOn: "Nama permainan.*"
+- inputText: "Demo Presentasi"
+- hideKeyboard
+- takeScreenshot: .builder/artifacts/build/android/setup
+- tapOn: "Mulai Permainan.*"
+- assertVisible: "ARENA SCOREBOARD"
+- tapOn: "X  STRIKE \\(10\\)"
+- tapOn: "7"
+- tapOn: "/  SPARE \\(3\\)"
+- takeScreenshot: .builder/artifacts/build/android/game
+- back
+- tapOn: "Riwayat"
+- assertVisible: "PERJALANAN SKOR"
+- takeScreenshot: .builder/artifacts/build/android/history

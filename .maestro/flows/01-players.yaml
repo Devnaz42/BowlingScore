@@ -1,0 +1,19 @@
+appId: com.skorbowling.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "LANE / 01"
+- assertVisible: "Permainan Baru"
+- tapOn: "Pemain"
+- assertVisible: "Pemain tersimpan"
+- scrollUntilVisible:
+    element: "Tambah pemain"
+    direction: DOWN
+- tapOn: "Tambah pemain"
+- assertVisible: "Pemain baru"
+- inputText: "Budi"
+- tapOn: "Tambah"
+- assertVisible: "(?s).*Budi.*"
+- takeScreenshot: 01-players
+- tapOn: "Beranda"
+- assertVisible: "Permainan Baru"

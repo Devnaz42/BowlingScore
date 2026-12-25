@@ -28,6 +28,8 @@ class BowlingApp extends StatefulWidget {
 
 class _BowlingAppState extends State<BowlingApp> {
   final BowlingController _controller = BowlingController();
+  late final ThemeData _darkTheme = buildBowlingTheme(true);
+  late final ThemeData _lightTheme = buildBowlingTheme(false);
 
   @override
   void initState() {
@@ -77,11 +79,10 @@ class _BowlingAppState extends State<BowlingApp> {
       MaterialPageRoute(
         builder: (_) => SetupScreen(
           controller: _controller,
-          onStart: (orderedPlayers, gameTitle) async {
-            await _controller.startNewGame(orderedPlayers, title: gameTitle);
-            if (!mounted) return;
+          onStart: (orderedPlayers, gameTitle) {
+            _controller.startNewGame(orderedPlayers, title: gameTitle);
             navigatorKey.currentState!.pop();
-            await _openGameScreen();
+            _openGameScreen();
           },
         ),
       ),
@@ -129,13 +130,13 @@ class _BowlingAppState extends State<BowlingApp> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _controller,
-      builder: (context, _) => MaterialApp(
+    return ValueListenableBuilder<bool>(
+      valueListenable: _controller.darkModeNotifier,
+      builder: (context, isDark, _) => MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'Skor Bowling',
-        theme: buildBowlingTheme(_controller.dark),
+        theme: isDark ? _darkTheme : _lightTheme,
         home: HomeScreen(
           controller: _controller,
           onSettings: _openSettings,

@@ -1,0 +1,29 @@
+appId: com.skorbowling.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Permainan Baru"
+- tapOn: "Permainan Baru"
+- assertVisible: "Nama permainan.*"
+- tapOn: "Nama permainan.*"
+- inputText: "Latihan Sore"
+- hideKeyboard
+- tapOn: "Mulai Permainan.*"
+- assertVisible: "ARENA SCOREBOARD"
+- assertVisible: "Latihan Sore"
+- tapOn: "X  STRIKE \\(10\\)"
+- tapOn: "7"
+- assertVisible: "/  SPARE \\(3\\)"
+- tapOn: "/  SPARE \\(3\\)"
+- tapOn: "−"
+- tapOn: "9"
+- takeScreenshot: 02-game-scoring
+- tapOn: "Undo"
+- back
+- assertVisible: "(?s).*PERMAINAN BERJALAN.*"
+- assertVisible: "(?s).*Latihan Sore.*"
+- takeScreenshot: 02-home-in-progress
+- tapOn: "(?s).*Batalkan.*"
+- assertVisible: "(?s).*Batalkan permainan berjalan.*"
+- tapOn: "Batalkan Game"
+- assertNotVisible: "(?s).*PERMAINAN BERJALAN.*"
