@@ -25,6 +25,9 @@ class BowlingDatabase {
       version: _dbVersion,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
+        // WAL + NORMAL significantly speeds up writes on Android while remaining crash-safe.
+        await db.rawQuery('PRAGMA journal_mode = WAL');
+        await db.execute('PRAGMA synchronous = NORMAL');
       },
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
@@ -103,7 +106,6 @@ class BowlingDatabase {
     );
     if ((existingPlayers ?? 0) > 0) return;
 
-    // Attempt one-time migration from legacy SharedPreferences if present.
     try {
       final prefs = await SharedPreferences.getInstance();
       final legacyDark = prefs.getBool('dark');
@@ -143,7 +145,6 @@ class BowlingDatabase {
       // Ignore legacy SharedPreferences errors and seed fresh defaults below.
     }
 
-    // Seed initial default players for first launch.
     final now = DateTime.now().toIso8601String();
     final defaults = [
       {'id': 'p1', 'name': 'Komang', 'avatar_id': '🎳'},
@@ -197,20 +198,13 @@ class BowlingDatabase {
     return rows.map(Player.fromDb).toList();
   }
 
-  Future<Player> createPlayer({
-    required String name,
-    String avatar = '🎳',
-  }) async {
+  Future<void> insertPlayer(Player player) async {
     final db = await database;
-    final now = DateTime.now();
-    final player = Player(
-      id: 'p_${now.microsecondsSinceEpoch}',
-      name: name.trim(),
-      avatar: avatar,
-      createdAt: now,
+    await db.insert(
+      'players',
+      player.toDb(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
     );
-    await db.insert('players', player.toDb());
-    return player;
   }
 
   Future<void> updatePlayer(Player player) async {
@@ -223,8 +217,6 @@ class BowlingDatabase {
     );
   }
 
-  /// Archives player if referenced by any game (preserving history/averages),
-  /// otherwise permanently deletes them.
   Future<bool> deleteOrArchivePlayer(String playerId) async {
     final db = await database;
     final count = Sqflite.firstIntValue(
@@ -240,49 +232,37 @@ class BowlingDatabase {
         where: 'id = ?',
         whereArgs: [playerId],
       );
-      return true; // archived
+      return true;
     } else {
       await db.delete('players', where: 'id = ?', whereArgs: [playerId]);
-      return false; // hard-deleted
+      return false;
     }
   }
 
   // ---------------- GAMES & ROLLS ----------------
 
-  Future<GameRecord> startNewGame(
-    List<Player> orderedPlayers, {
-    String? title,
-  }) async {
+  Future<void> insertNewGame(GameRecord game) async {
     final db = await database;
-    final now = DateTime.now();
-    final gameId = 'g_${now.microsecondsSinceEpoch}';
-    final cleanTitle = title?.trim();
-
     await db.transaction((txn) async {
-      // Any prior incomplete game is replaced by starting a fresh game
       await txn.delete('games', where: "status = 'in_progress'");
-
       await txn.insert('games', {
-        'id': gameId,
-        'title': (cleanTitle == null || cleanTitle.isEmpty) ? null : cleanTitle,
-        'status': 'in_progress',
-        'started_at': now.toIso8601String(),
+        'id': game.id,
+        'title': game.title,
+        'status': game.status,
+        'started_at': game.startedAt.toIso8601String(),
         'completed_at': null,
       });
-
-      for (var pos = 0; pos < orderedPlayers.length; pos++) {
+      for (final part in game.participants) {
         await txn.insert('game_players', {
-          'game_id': gameId,
-          'player_id': orderedPlayers[pos].id,
-          'position': pos,
+          'game_id': game.id,
+          'player_id': part.player.id,
+          'position': part.position,
         });
       }
     });
-
-    return (await loadGameById(gameId))!;
   }
 
-  Future<GameRecord?> loadInProgressGame() async {
+  Future<(GameRecord?, List<String>)> loadInProgressGameWithOrder() async {
     final db = await database;
     final rows = await db.query(
       'games',
@@ -290,76 +270,90 @@ class BowlingDatabase {
       orderBy: 'started_at DESC',
       limit: 1,
     );
-    if (rows.isEmpty) return null;
-    return loadGameById(rows.first['id'] as String);
-  }
-
-  Future<List<GameRecord>> loadCompletedGames() async {
-    final db = await database;
-    final rows = await db.query(
-      'games',
-      where: "status = 'completed'",
-      orderBy: 'completed_at DESC, started_at DESC',
-    );
-    final result = <GameRecord>[];
-    for (final row in rows) {
-      final record = await loadGameById(row['id'] as String);
-      if (record != null) result.add(record);
-    }
-    return result;
-  }
-
-  Future<GameRecord?> loadGameById(String gameId) async {
-    final db = await database;
-    final gameRows = await db.query(
-      'games',
-      where: 'id = ?',
-      whereArgs: [gameId],
-      limit: 1,
-    );
-    if (gameRows.isEmpty) return null;
-    final gameRow = gameRows.first;
-
-    final participantRows = await db.rawQuery('''
-      SELECT gp.position, p.id, p.name, p.avatar_id, p.created_at, p.archived_at
-      FROM game_players gp
-      INNER JOIN players p ON p.id = gp.player_id
-      WHERE gp.game_id = ?
-      ORDER BY gp.position ASC
-    ''', [gameId]);
-
-    final rollRows = await db.query(
+    if (rows.isEmpty) return (null, <String>[]);
+    final gameId = rows.first['id'] as String;
+    final games = await _hydrateGames(db, rows);
+    final rollOrderRows = await db.query(
       'rolls',
+      columns: ['player_id'],
       where: 'game_id = ?',
       whereArgs: [gameId],
       orderBy: 'id ASC',
     );
+    final rollOrder = rollOrderRows
+        .map((r) => r['player_id'] as String)
+        .toList();
+    return (games.isEmpty ? null : games.first, rollOrder);
+  }
 
-    final rollsByPlayer = <String, List<int>>{};
+  /// Loads all completed games in 3 flat batch queries (eliminates N+1 queries).
+  Future<List<GameRecord>> loadCompletedGames() async {
+    final db = await database;
+    final gameRows = await db.query(
+      'games',
+      where: "status = 'completed'",
+      orderBy: 'completed_at DESC, started_at DESC',
+    );
+    if (gameRows.isEmpty) return [];
+    return _hydrateGames(db, gameRows);
+  }
+
+  Future<List<GameRecord>> _hydrateGames(
+    Database db,
+    List<Map<String, Object?>> gameRows,
+  ) async {
+    final gameIds = gameRows.map((r) => r['id'] as String).toList();
+    final placeholders = List.filled(gameIds.length, '?').join(',');
+
+    final participantRows = await db.rawQuery('''
+      SELECT gp.game_id, gp.position, p.id, p.name, p.avatar_id, p.created_at, p.archived_at
+      FROM game_players gp
+      INNER JOIN players p ON p.id = gp.player_id
+      WHERE gp.game_id IN ($placeholders)
+      ORDER BY gp.position ASC
+    ''', gameIds);
+
+    final rollRows = await db.rawQuery('''
+      SELECT game_id, player_id, pins
+      FROM rolls
+      WHERE game_id IN ($placeholders)
+      ORDER BY id ASC
+    ''', gameIds);
+
+    final rollsByGamePlayer = <String, Map<String, List<int>>>{};
     for (final r in rollRows) {
+      final gid = r['game_id'] as String;
       final pid = r['player_id'] as String;
-      (rollsByPlayer[pid] ??= <int>[]).add(r['pins'] as int);
+      ((rollsByGamePlayer[gid] ??= {})[pid] ??= <int>[]).add(r['pins'] as int);
     }
 
-    final participants = participantRows.map((row) {
+    final participantsByGame = <String, List<GameParticipant>>{};
+    for (final row in participantRows) {
+      final gid = row['game_id'] as String;
       final player = Player.fromDb(row);
-      return GameParticipant(
-        player: player,
-        position: row['position'] as int,
-        rolls: List<int>.of(rollsByPlayer[player.id] ?? const []),
+      final rolls = rollsByGamePlayer[gid]?[player.id] ?? const <int>[];
+      (participantsByGame[gid] ??= []).add(
+        GameParticipant(
+          player: player,
+          position: row['position'] as int,
+          rolls: List<int>.of(rolls),
+        ),
+      );
+    }
+
+    return gameRows.map((gameRow) {
+      final gid = gameRow['id'] as String;
+      return GameRecord(
+        id: gid,
+        title: gameRow['title'] as String?,
+        status: gameRow['status'] as String,
+        startedAt: DateTime.parse(gameRow['started_at'] as String),
+        completedAt: gameRow['completed_at'] == null
+            ? null
+            : DateTime.tryParse(gameRow['completed_at'] as String),
+        participants: participantsByGame[gid] ?? [],
       );
     }).toList();
-
-    return GameRecord(
-      id: gameRow['id'] as String,
-      title: gameRow['title'] as String?,
-      status: gameRow['status'] as String,
-      startedAt: DateTime.parse(gameRow['started_at'] as String),
-      completedAt: gameRow['completed_at'] == null
-          ? null
-          : DateTime.tryParse(gameRow['completed_at'] as String),
-      participants: participants,
-    );
   }
 
   Future<void> addRoll({
@@ -384,8 +378,6 @@ class BowlingDatabase {
     });
   }
 
-  /// Removes the globally last roll in an active game and returns the playerId
-  /// whose roll was removed (so UI can return focus to that player).
   Future<String?> undoLastRoll(String gameId) async {
     final db = await database;
     final rows = await db.query(
@@ -402,37 +394,21 @@ class BowlingDatabase {
     return playerId;
   }
 
-  Future<GameRecord?> completeGame(String gameId) async {
+  Future<void> completeGame(String gameId, DateTime completedAt) async {
     final db = await database;
     await db.update(
       'games',
       {
         'status': 'completed',
-        'completed_at': DateTime.now().toIso8601String(),
+        'completed_at': completedAt.toIso8601String(),
       },
       where: 'id = ?',
       whereArgs: [gameId],
     );
-    return loadGameById(gameId);
   }
 
   Future<void> discardInProgressGame() async {
     final db = await database;
     await db.delete('games', where: "status = 'in_progress'");
-  }
-
-  /// Returns list of final scores from COMPLETED games keyed by stable playerId.
-  Future<Map<String, List<int>>> loadCompletedPlayerScores() async {
-    final completed = await loadCompletedGames();
-    final map = <String, List<int>>{};
-    for (final game in completed) {
-      for (final part in game.participants) {
-        final score = part.finalScore;
-        if (score != null) {
-          (map[part.player.id] ??= <int>[]).add(score);
-        }
-      }
-    }
-    return map;
   }
 }

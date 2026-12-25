@@ -45,9 +45,9 @@ class HomeScreen extends StatelessWidget {
               backgroundColor: const Color(0xffe05353),
               foregroundColor: Colors.white,
             ),
-            onPressed: () async {
-              await controller.discardActiveGame();
-              if (dialogContext.mounted) Navigator.pop(dialogContext);
+            onPressed: () {
+              controller.discardActiveGame();
+              Navigator.pop(dialogContext);
             },
             child: Text(isId ? 'Batalkan Game' : 'Discard Game'),
           ),

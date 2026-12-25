@@ -1,0 +1,36 @@
+appId: com.skorbowling.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Permainan Baru"
+- tapOn: "Permainan Baru"
+- tapOn: "Nama permainan.*"
+- inputText: "Final UAS 300"
+- hideKeyboard
+# Deselect #2 (Andi), then the new #2 (Maya), leaving only #1 (Komang)
+- tapOn: "(?s).*#2.*"
+- tapOn: "(?s).*#2.*"
+- tapOn: "Mulai Permainan.*"
+- assertVisible: "ARENA SCOREBOARD"
+- assertVisible: "Final UAS 300"
+- repeat:
+    times: 12
+    commands:
+      - tapOn: "X  STRIKE \\(10\\)"
+- assertVisible: "(?s).*300.*"
+- takeScreenshot: 03-perfect-300-board
+- tapOn: "Selesai"
+- assertVisible: "PERMAINAN SELESAI"
+- assertVisible: "(?s).*300.*"
+- takeScreenshot: 03-result
+- tapOn: "Lihat Scoreboard Lengkap"
+- assertVisible: "SCOREBOARD LENGKAP"
+- assertVisible: "Final UAS 300"
+- takeScreenshot: 03-landscape-scoreboard
+- back
+- back
+- tapOn: "Riwayat"
+- assertVisible: "PERJALANAN SKOR"
+- assertVisible: "(?s).*Final UAS 300.*"
+- assertVisible: "(?s).*300.*"
+- takeScreenshot: 03-history

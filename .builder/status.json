@@ -8,10 +8,10 @@
     "prompt": "Aplikasi Android offline untuk menghitung skor bowling 1–6 pemain, scoreboard arena, riwayat dan rata-rata."
   },
   "current": {
-    "stage": "build",
-    "status": "waiting_approval",
-    "message": "Tambahan banner callout Strike/Double/Turkey/Spare & tombol Batalkan Game di Beranda; 16/16 test lulus, APK 48.3 MB terpasang di emulator",
-    "log": ".builder/logs/build-android.log"
+    "stage": "fix",
+    "status": "skipped",
+    "message": "Semua E2E test lulus tanpa bug aplikasi",
+    "log": ".builder/logs/test-android-suite.log"
   },
   "stages": [
     {
@@ -24,34 +24,40 @@
     {
       "id": "design",
       "title": "PRD & Desain UI",
-      "status": "waiting_approval",
+      "status": "done",
       "progress": 100,
-      "startedAt": "2026-12-20T13:15:04.947Z"
+      "startedAt": "2026-12-20T13:15:04.947Z",
+      "endedAt": "2026-12-25T00:48:48.595Z"
     },
     {
       "id": "build",
       "title": "Bangun Produk",
-      "status": "waiting_approval",
+      "status": "done",
       "progress": 100,
-      "startedAt": "2026-12-20T14:26:46.718Z"
+      "startedAt": "2026-12-20T14:26:46.718Z",
+      "endedAt": "2026-12-25T00:48:48.809Z"
     },
     {
       "id": "promo",
       "title": "Bahan Promosi",
-      "status": "pending",
-      "progress": 0
+      "status": "skipped",
+      "progress": 0,
+      "endedAt": "2026-12-25T00:48:48.864Z"
     },
     {
       "id": "test",
       "title": "E2E Testing",
-      "status": "pending",
-      "progress": 0
+      "status": "done",
+      "progress": 100,
+      "startedAt": "2026-12-25T00:48:48.926Z",
+      "endedAt": "2026-12-25T01:24:06.298Z"
     },
     {
       "id": "fix",
       "title": "Fix Issue",
-      "status": "pending",
-      "progress": 0
+      "status": "skipped",
+      "progress": 0,
+      "endedAt": "2026-12-25T01:24:06.398Z"
     }
   ],
   "outputs": [
@@ -156,9 +162,52 @@
       "title": "APK Android release (SQLite + Arena Scoreboard)",
       "url": "app/build/app/outputs/flutter-apk/app-release.apk",
       "at": "2026-12-24T03:24:06.907Z"
+    },
+    {
+      "type": "report",
+      "title": "Laporan akhir",
+      "url": "docs/STATUS.md",
+      "at": "2026-12-25T01:24:06.501Z"
     }
   ],
-  "tests": [],
+  "tests": [
+    {
+      "id": "tour@android",
+      "flow": "tour",
+      "platform": "android",
+      "status": "pass",
+      "screenshot": ".builder/artifacts/build/android/game.png",
+      "log": ".builder/logs/test-android-tour.log",
+      "at": "2026-12-25T01:03:14.661Z"
+    },
+    {
+      "id": "01-players@android",
+      "flow": "01-players",
+      "platform": "android",
+      "status": "pass",
+      "screenshot": ".builder/artifacts/test/android/01-players.png",
+      "log": ".builder/logs/test-android-suite.log",
+      "at": "2026-12-25T01:19:17.312Z"
+    },
+    {
+      "id": "02-game-scoring@android",
+      "flow": "02-game-scoring",
+      "platform": "android",
+      "status": "pass",
+      "screenshot": ".builder/artifacts/test/android/02-home-in-progress.png",
+      "log": ".builder/logs/test-android-02-game-scoring.log",
+      "at": "2026-12-25T01:23:45.028Z"
+    },
+    {
+      "id": "03-perfect-game-history@android",
+      "flow": "03-perfect-game-history",
+      "platform": "android",
+      "status": "pass",
+      "screenshot": ".builder/artifacts/test/android/03-landscape-scoreboard.png",
+      "log": ".builder/logs/test-android-suite.log",
+      "at": "2026-12-25T01:19:17.449Z"
+    }
+  ],
   "issues": [],
-  "updatedAt": "2026-12-24T06:05:53.129Z"
+  "updatedAt": "2026-12-25T01:24:06.503Z"
 }

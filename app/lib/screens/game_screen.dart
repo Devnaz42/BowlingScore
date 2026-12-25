@@ -77,7 +77,7 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
-  Future<void> _handleRoll(int pins) async {
+  void _handleRoll(int pins) {
     final game = widget.controller.activeGame;
     if (game == null || game.participants.isEmpty) return;
     final clampedIndex = activeIndex.clamp(0, game.participants.length - 1);
@@ -91,8 +91,7 @@ class _GameScreenState extends State<GameScreen> {
       currentParticipant.rolls,
       pins,
     );
-    await widget.controller.recordRoll(currentParticipant.player.id, pins);
-    if (!mounted) return;
+    widget.controller.recordRoll(currentParticipant.player.id, pins);
     if (callout != null) {
       _triggerCallout(currentParticipant.player, callout);
     }
@@ -119,7 +118,8 @@ class _GameScreenState extends State<GameScreen> {
             .reduce((a, b) => a < b ? a : b);
 
         for (var step = 1; step <= updatedGame.participants.length; step++) {
-          final candidate = (clampedIndex + step) % updatedGame.participants.length;
+          final candidate =
+              (clampedIndex + step) % updatedGame.participants.length;
           final candRolls = updatedGame.participants[candidate].rolls;
           if (!BowlingScoring.isComplete(candRolls) &&
               BowlingScoring.completedFrames(candRolls) == nextFrame) {
@@ -132,11 +132,11 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {});
   }
 
-  Future<void> _handleUndo() async {
+  void _handleUndo() {
     _calloutTimer?.cancel();
     if (_callout != null) setState(() => _callout = null);
-    final undonePlayerId = await widget.controller.undoLastRoll();
-    if (!mounted || undonePlayerId == null) return;
+    final undonePlayerId = widget.controller.undoLastRoll();
+    if (undonePlayerId == null) return;
     final game = widget.controller.activeGame;
     if (game == null) return;
     final idx = game.participants.indexWhere(
@@ -147,9 +147,9 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  Future<void> _handleComplete() async {
-    final finished = await widget.controller.completeActiveGame();
-    if (!mounted || finished == null) return;
+  void _handleComplete() {
+    final finished = widget.controller.completeActiveGame();
+    if (finished == null) return;
     widget.onGameCompleted(finished);
     Navigator.pop(context);
   }

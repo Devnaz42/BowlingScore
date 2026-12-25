@@ -50,3 +50,17 @@
 {"t":"2026-12-24T03:24:06.953Z","stage":"build","msg":"Migrasi SQLite, papan skor arena USBC (X / - 1-9), keypad Strike/Spare, 13/13 test lulus, dan APK release 48.1 MB siap ditinjau","level":"info"}
 {"t":"2026-12-24T04:20:13.835Z","stage":"build","msg":"Update nama permainan kustom (SQLite v2) + Scoreboard Lengkap landscape penuh; 15/15 test lulus dan APK release 48.3 MB siap","level":"info"}
 {"t":"2026-12-24T06:05:53.010Z","stage":"build","msg":"Tambahan banner callout Strike/Double/Turkey/Spare & tombol Batalkan Game di Beranda; 16/16 test lulus, APK 48.3 MB terpasang di emulator","level":"info"}
+{"t":"2026-12-25T00:48:48.689Z","stage":"design","msg":"PRD dan desain disetujui","level":"info"}
+{"t":"2026-12-25T00:48:48.810Z","stage":"build","msg":"Build Android v1.1 selesai dan diverifikasi","level":"info"}
+{"t":"2026-12-25T00:48:48.865Z","stage":"promo","msg":"User memilih langsung ke E2E Testing Maestro","level":"info"}
+{"t":"2026-12-25T00:48:48.926Z","stage":"test","msg":"Menyiapkan emulator Android dan Maestro CLI","level":"info"}
+{"t":"2026-12-25T01:03:14.662Z","stage":"test","level":"info","msg":"Tes tour (android): pass"}
+{"t":"2026-12-25T01:03:19.176Z","stage":"test","level":"info","msg":"Tes 01-players (android): running"}
+{"t":"2026-12-25T01:03:19.255Z","stage":"test","level":"info","msg":"Tes 02-game-scoring (android): running"}
+{"t":"2026-12-25T01:03:19.357Z","stage":"test","level":"info","msg":"Tes 03-perfect-game-history (android): running"}
+{"t":"2026-12-25T01:19:17.315Z","stage":"test","level":"info","msg":"Tes 01-players (android): pass"}
+{"t":"2026-12-25T01:19:17.451Z","stage":"test","level":"info","msg":"Tes 03-perfect-game-history (android): pass"}
+{"t":"2026-12-25T01:23:45.029Z","stage":"test","level":"info","msg":"Tes 02-game-scoring (android): pass"}
+{"t":"2026-12-25T01:24:06.300Z","stage":"test","level":"info","msg":"Seluruh 4/4 Maestro E2E flow lulus di Android Emulator Medium_Phone_API_37.0"}
+{"t":"2026-12-25T01:24:06.399Z","stage":"fix","level":"info","msg":"Semua E2E test lulus tanpa bug aplikasi"}
+{"t":"2026-12-25T01:24:06.503Z","stage":"fix","level":"info","msg":"Hasil baru: Laporan akhir"}
